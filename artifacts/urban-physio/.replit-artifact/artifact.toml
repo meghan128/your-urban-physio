@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Your Urban Physio"
+version = "1.0.0"
+id = "artifacts/urban-physio"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21750
+
+[services.development]
+run = "pnpm --filter @workspace/urban-physio run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/urban-physio", "run", "build" ]
+publicDir = "artifacts/urban-physio/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21750"
+BASE_PATH = "/"

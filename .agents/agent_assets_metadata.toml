@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "P8SED9uEmO4cLEcUi6Z8U"
+uri = "file://artifacts/urban-physio/public/images/hero.png"
+type = "image"
+title = "Modern clinic reception hero"
+
+[[generated]]
+id = "Sec4UWHKByYb4LYrO-eqh"
+uri = "file://artifacts/urban-physio/public/images/consultation.png"
+type = "image"
+title = "Physio consultation room"
+
+[[generated]]
+id = "g3GvpGyu_eEEuOEPuv2Fk"
+uri = "file://artifacts/urban-physio/public/images/gym.png"
+type = "image"
+title = "Boutique gym studio"
+
+[[generated]]
+id = "eiUZhwgR5CmOPi66pRyPE"
+uri = "file://artifacts/urban-physio/public/images/massage.png"
+type = "image"
+title = "Clean massage therapy room"

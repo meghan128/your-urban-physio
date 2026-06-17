@@ -1,0 +1,466 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Your Urban Physio API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+  - name: facilities
+  - name: bookings
+  - name: professionals
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /facilities:
+    get:
+      operationId: listFacilities
+      tags: [facilities]
+      summary: List all facilities
+      responses:
+        "200":
+          description: List of facilities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Facility"
+
+  /facilities/{id}:
+    get:
+      operationId: getFacility
+      tags: [facilities]
+      summary: Get a facility by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Facility details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "404":
+          description: Not found
+
+  /availability:
+    get:
+      operationId: listAvailableSlots
+      tags: [facilities]
+      summary: Get availability slots for a facility on a date
+      parameters:
+        - name: facilityId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Available time slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimeSlot"
+
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List bookings
+      parameters:
+        - name: professionalId
+          in: query
+          required: false
+          schema:
+            type: ["integer", "null"]
+        - name: facilityId
+          in: query
+          required: false
+          schema:
+            type: ["integer", "null"]
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingInput"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get a booking by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateBooking
+      tags: [bookings]
+      summary: Update a booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingUpdate"
+      responses:
+        "200":
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+    delete:
+      operationId: deleteBooking
+      tags: [bookings]
+      summary: Cancel a booking
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /professionals:
+    get:
+      operationId: listProfessionals
+      tags: [professionals]
+      summary: List professionals
+      parameters:
+        - name: specialization
+          in: query
+          required: false
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of professionals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Professional"
+    post:
+      operationId: createProfessional
+      tags: [professionals]
+      summary: Register a professional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfessionalInput"
+      responses:
+        "201":
+          description: Professional created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Professional"
+
+  /professionals/featured:
+    get:
+      operationId: getFeaturedProfessionals
+      tags: [professionals]
+      summary: Get featured professionals
+      responses:
+        "200":
+          description: Featured professionals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Professional"
+
+  /professionals/{id}:
+    get:
+      operationId: getProfessional
+      tags: [professionals]
+      summary: Get a professional by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Professional profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Professional"
+        "404":
+          description: Not found
+
+  /stats/overview:
+    get:
+      operationId: getOverviewStats
+      tags: [facilities]
+      summary: Get facility overview stats
+      responses:
+        "200":
+          description: Overview statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OverviewStats"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    Facility:
+      type: object
+      required: [id, name, type, description, pricePerHour, capacity, amenities, imageUrl, isAvailable]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [consultation_room, gym_studio, massage_room]
+        description:
+          type: string
+        pricePerHour:
+          type: integer
+        capacity:
+          type: integer
+        amenities:
+          type: array
+          items:
+            type: string
+        imageUrl:
+          type: string
+        isAvailable:
+          type: boolean
+
+    TimeSlot:
+      type: object
+      required: [startTime, endTime, isAvailable]
+      properties:
+        startTime:
+          type: string
+        endTime:
+          type: string
+        isAvailable:
+          type: boolean
+        bookingId:
+          type: ["integer", "null"]
+
+    Booking:
+      type: object
+      required: [id, facilityId, facilityName, professionalName, professionalEmail, startTime, endTime, tenureType, totalAmount, status, createdAt]
+      properties:
+        id:
+          type: integer
+        facilityId:
+          type: integer
+        facilityName:
+          type: string
+        professionalName:
+          type: string
+        professionalEmail:
+          type: string
+        professionalId:
+          type: ["integer", "null"]
+        startTime:
+          type: string
+        endTime:
+          type: string
+        tenureType:
+          type: string
+          enum: [hourly, daily, long_term]
+        totalAmount:
+          type: integer
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled, completed]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    BookingInput:
+      type: object
+      required: [facilityId, professionalName, professionalEmail, startTime, endTime, tenureType, totalAmount]
+      properties:
+        facilityId:
+          type: integer
+        professionalId:
+          type: ["integer", "null"]
+        professionalName:
+          type: string
+        professionalEmail:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        tenureType:
+          type: string
+          enum: [hourly, daily, long_term]
+        totalAmount:
+          type: integer
+        notes:
+          type: ["string", "null"]
+
+    BookingUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled, completed]
+        notes:
+          type: ["string", "null"]
+        startTime:
+          type: string
+        endTime:
+          type: string
+
+    Professional:
+      type: object
+      required: [id, name, specialization, credentials, bio, imageUrl, rating, totalBookings, isFeatured, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        specialization:
+          type: string
+        credentials:
+          type: string
+        bio:
+          type: string
+        imageUrl:
+          type: string
+        phone:
+          type: ["string", "null"]
+        rating:
+          type: number
+        totalBookings:
+          type: integer
+        languages:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        createdAt:
+          type: string
+
+    ProfessionalInput:
+      type: object
+      required: [name, specialization, credentials, bio]
+      properties:
+        name:
+          type: string
+        specialization:
+          type: string
+        credentials:
+          type: string
+        bio:
+          type: string
+        phone:
+          type: ["string", "null"]
+        languages:
+          type: array
+          items:
+            type: string
+
+    OverviewStats:
+      type: object
+      required: [totalFacilities, totalProfessionals, totalBookingsToday, utilizationRate, monthlyRevenue, availableSlots]
+      properties:
+        totalFacilities:
+          type: integer
+        totalProfessionals:
+          type: integer
+        totalBookingsToday:
+          type: integer
+        utilizationRate:
+          type: number
+        monthlyRevenue:
+          type: integer
+        availableSlots:
+          type: integer
